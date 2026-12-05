@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototipo de Electroimán | Fundamentos de Electromagnetismo</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #e2e8f0;
+    --navy: #1e3a8a;
+    --copper: #b45309;
+    --copper-bg: #fef3c7;
+    --ok: #047857;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(#cbd5e1 0.8px, transparent 0.8px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--navy);
+    padding: 1.25rem 2rem;
+  }
+  .header-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .kicker {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--copper);
+    font-weight: 700;
+  }
+  header h1 { font-size: 1.4rem; color: var(--navy); font-weight: 800; }
+  .meta-box {
+    text-align: right;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .meta-box strong { color: var(--ink); }
+
+  .tabs-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .tabs-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0.65rem 2rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab:hover { border-color: var(--navy); color: var(--navy); }
+  .tab.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  main {
+    max-width: 1160px;
+    margin: 1.5rem auto 3rem;
+    padding: 0 2rem;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } .meta-box { text-align: left; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .card h2 { font-size: 1.05rem; color: var(--navy); margin-bottom: 0.35rem; }
+  .card .sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 1rem; }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fcfdff;
+  }
+
+  .btn-toggle {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 2px solid var(--danger);
+    background: #fef2f2;
+    color: var(--danger);
+    font-weight: 700;
+    font-size: 0.95rem;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    transition: all 0.15s;
+  }
+  .btn-toggle.on {
+    border-color: var(--ok);
+    background: #ecfdf5;
+    color: var(--ok);
+  }
+  .btn-secondary {
+    width: 100%;
+    padding: 0.55rem;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.84rem;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 0.6rem;
+  }
+  .btn-secondary:hover { border-color: var(--navy); }
+
+  .ctrl { margin-bottom: 0.9rem; }
+  .ctrl-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+  .ctrl-top strong { color: var(--ink); }
+  input[type="range"] { width: 100%; accent-color: var(--navy); cursor: pointer; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    margin-top: 0.8rem;
+  }
+  .kpi {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    background: #f8fafc;
+  }
+  .kpi span { display: block; font-size: 0.72rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+  .kpi strong { font-size: 1.15rem; color: var(--navy); }
+
+  .img-frame {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display: block;
+  }
+  .parts-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.85rem;
+    margin-top: 1rem;
+  }
+  .part-item {
+    border-left: 3px solid var(--copper);
+    background: #f8fafc;
+    padding: 0.75rem 0.9rem;
+    border-radius: 0 6px 6px 0;
+  }
+  .part-item h3 { font-size: 0.9rem; color: var(--ink); margin-bottom: 0.2rem; }
+  .part-item p { font-size: 0.81rem; color: var(--muted); }
+
+  .eq-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .eq-box {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 1rem;
+    background: #fff;
+  }
+  .eq-math {
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-size: 1.25rem;
+    text-align: center;
+    padding: 0.6rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    margin: 0.5rem 0;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  footer {
+    text-align: center;
+    padding: 1.25rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="kicker">Fundamentos de Electromagnetismo • UTP</div>
+      <h1>Prototipo de Electroimán con Núcleo Ferromagnético</h1>
+    </div>
+    <div class="meta-box">
+      <div>Estudiante: <strong>Jean Paul Ricardo Cornejo Villa</strong> (U25270461)</div>
+      <div>Docente: <strong>Pedro Martín Quiroz Tapia</strong></div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <div class="tabs-inner">
+    <button class="tab active" onclick="openTab('t1', this)">Maqueta 1: Prototipo Pórtico</button>
+    <button class="tab" onclick="openTab('t2', this)">Maqueta 2: Solución en Taller</button>
+    <button class="tab" onclick="openTab('t3', this)">Maqueta 3: Separador Industrial</button>
+    <button class="tab" onclick="openTab('t4', this)">Piezas y Armado Paso a Paso</button>
+  </div>
+</div>
+
+<main>
+  <!-- MAQUETA 1: PROTOTIPO PÓRTICO -->
+  <section id="t1" class="view active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Simulador del Prototipo en Pórtico</h2>
+        <p class="sub">Activa el interruptor y varía el número de espiras o voltaje para observar la atracción de los clavos de acero.</p>
+        <canvas id="c1" width="680" height="430"></canvas>
+      </div>
+      <div class="card">
+        <h2>Panel de Control (SI)</h2>
+        <p class="sub">Parámetros reales del perno de acero (L = 0.05 m, r = 0.005 m).</p>
+        <button id="b1" class="btn-toggle" onclick="toggleP1()">INTERRUPTOR: APAGADO (OFF)</button>
+
+        <div class="ctrl">
+          <div class="ctrl-top"><span>Espiras del solenoide (N)</span><strong id="vN">120 vueltas</strong></div>
+          <input type="range" id="sN" min="60" max="160" step="20" value="120" oninput="upd1()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top"><span>Voltaje DC (V)</span><strong id="vV">9.0 V</strong></div>
+          <input type="range" id="sV" min="3" max="12" step="1.5" value="9" oninput="upd1()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top"><span>Núcleo (&mu;<sub>r</sub>)</span><strong id="vMu">200 (Acero)</strong></div>
+          <input type="range" id="sMu" min="1" max="250" step="10" value="200" oninput="upd1()">
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><span>Corriente (I)</span><strong id="kI">0.00 A</strong></div>
+          <div class="kpi"><span>Campo (B)</span><strong id="kB">0.0 mT</strong></div>
+          <div class="kpi"><span>Fuerza (F<sub>m</sub>)</span><strong id="kF">0.000 N</strong></div>
+          <div class="kpi"><span>Clavos levantados</span><strong id="kC">0 / 4</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAQUETA 2: SOLUCIÓN EN TALLER -->
+  <section id="t2" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Aplicación 1: Recolección Segura en Taller</h2>
+        <p class="sub">Desplaza el brazo electromagnético sobre los residuos, enciende para atrapar solo los clavos metálicos y apaga sobre el contenedor.</p>
+        <canvas id="c2" width="680" height="400"></canvas>
+      </div>
+      <div class="card">
+        <h2>Control de Grúa de Taller</h2>
+        <p class="sub">Resuelve el riesgo de cortes y pinchazos en limpieza manual de pisos y mesas.</p>
+        <button id="b2" class="btn-toggle" onclick="toggleP2()">ELECTROIMÁN: APAGADO (OFF)</button>
+        <div class="ctrl">
+          <div class="ctrl-top"><span>Posición horizontal del carro</span><strong id="vPos">35 %</strong></div>
+          <input type="range" id="sPos" min="12" max="85" step="1" value="35" oninput="upd2()">
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><span>Clavos en contenedor</span><strong id="kBin2">0 / 6</strong></div>
+          <div class="kpi"><span>Aserrín sin alterar</span><strong>100 %</strong></div>
+        </div>
+        <button class="btn-secondary" onclick="reset2()">Reiniciar residuos del taller</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAQUETA 3: SEPARADOR INDUSTRIAL -->
+  <section id="t3" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Aplicación 2: Separador de Banda Transportadora</h2>
+        <p class="sub">Clasificación automática en plantas de reciclaje: el electroimán extrae metales ferrosos (gris) y deja pasar plástico/madera (ámbar).</p>
+        <canvas id="c3" width="680" height="400"></canvas>
+      </div>
+      <div class="card">
+        <h2>Control de Planta de Reciclaje</h2>
+        <p class="sub">Demuestra la selectividad magnética en procesos continuos de ingeniería.</p>
+        <button id="b3" class="btn-toggle on" onclick="toggleP3()">SEPARADOR: ENCENDIDO (ON)</button>
+        <div class="kpi-grid">
+          <div class="kpi"><span>Ferrosos recuperados</span><strong id="kFer">0</strong></div>
+          <div class="kpi"><span>No ferrosos (descarte)</span><strong id="kNon">0</strong></div>
+        </div>
+        <button class="btn-secondary" onclick="reset3()">Reiniciar contadores</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIEZAS Y ARMADO -->
+  <section id="t4" class="view">
+    <div class="card" style="margin-bottom: 1.25rem;">
+      <h2>Maqueta Virtual Anotada (Partes del Prototipo)</h2>
+      <p class="sub">Identificación técnica de los 7 elementos que conforman el sistema electromagnético.</p>
+      <img src="maqueta_virtual_anotada.png" alt="Maqueta virtual anotada" class="img-frame">
+      <div class="parts-list">
+        <div class="part-item"><h3>1. Estructura pórtico</h3><p>Soporte rígido de cartón que suspende el electroimán sobre el área de prueba.</p></div>
+        <div class="part-item"><h3>2. Núcleo de acero</h3><p>Perno hexagonal ferromagnético que amplifica la densidad de flujo magnético.</p></div>
+        <div class="part-item"><h3>3. Bobina de cobre</h3><p>Alambre magneto esmaltado (120 vueltas) que genera el campo al circular corriente.</p></div>
+        <div class="part-item"><h3>4. Clavos con hilo guía</h3><p>Cargas ferrosas de ~1.2 g para verificar la atracción a distancia.</p></div>
+        <div class="part-item"><h3>5. Batería de 9 V</h3><p>Fuente de corriente continua portátil para energizar el solenoide.</p></div>
+        <div class="part-item"><h3>6. Interruptor basculante</h3><p>Control ON/OFF para atraer y liberar piezas sin contacto manual.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Secuencia de Armado Paso a Paso y Ecuaciones SI</h2>
+      <p class="sub">Resumen visual del montaje real y las tres ecuaciones del marco teórico.</p>
+      <img src="paso_a_paso_armado.png" alt="Paso a paso de armado" class="img-frame">
+      <div class="eq-row">
+        <div class="eq-box">
+          <strong>Ley de Ohm</strong>
+          <div class="eq-math">I = V / R</div>
+          <p style="font-size:0.8rem;color:var(--muted)">I (A), V (V), R (&Omega;)</p>
+        </div>
+        <div class="eq-box">
+          <strong>Campo en Solenoide</strong>
+          <div class="eq-math">B = &mu;<sub>0</sub> &mu;<sub>r</sub> (N / L) I</div>
+          <p style="font-size:0.8rem;color:var(--muted)">B (T), L (m), &mu;<sub>0</sub> = 4&pi;&times;10<sup>&minus;7</sup> T&middot;m/A</p>
+        </div>
+        <div class="eq-box">
+          <strong>Fuerza de Maxwell</strong>
+          <div class="eq-math">F<sub>m</sub> = (B<sup>2</sup> A) / (2 &mu;<sub>0</sub>)</div>
+          <p style="font-size:0.8rem;color:var(--muted)">F<sub>m</sub> (N), A (m<sup>2</sup>)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Fundamentos de Electromagnetismo • Jean Paul Ricardo Cornejo Villa (U25270461) • Docente: Pedro Martín Quiroz Tapia
+</footer>
+
+<script>
+  function openTab(id, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ===== MAQUETA 1: PROTOTIPO PÓRTICO ===== */
+  let on1 = false, ph = 0;
+  const nails1 = [
+    { x: 265, y: 345, lift: 0 }, { x: 318, y: 352, lift: 0 },
+    { x: 368, y: 350, lift: 0 }, { x: 418, y: 344, lift: 0 }
+  ];
+  function toggleP1() {
+    on1 = !on1;
+    const b = document.getElementById('b1');
+    b.className = 'btn-toggle' + (on1 ? ' on' : '');
+    b.textContent = on1 ? 'INTERRUPTOR: ENCENDIDO (ON)' : 'INTERRUPTOR: APAGADO (OFF)';
+    upd1();
+  }
+  function phys1() {
+    const N = +document.getElementById('sN').value;
+    const V = +document.getElementById('sV').value;
+    const mur = +document.getElementById('sMu').value;
+    const L = 0.05, A = Math.PI * 0.005 * 0.005, mu0 = 4 * Math.PI * 1e-7;
+    const R = 3.5 + N * 0.012;
+    const I = on1 ? V / R : 0;
+    const B = on1 ? (mu0 * mur * (N / L) * I) * 0.08 : 0;
+    const F = on1 ? (B * B * A) / (2 * mu0) : 0;
+    const c = on1 ? Math.min(4, Math.floor(F / 0.015)) : 0;
+    return { N, V, mur, I, B, F, c };
+  }
+  function upd1() {
+    const p = phys1();
+    document.getElementById('vN').textContent = p.N + ' vueltas';
+    document.getElementById('vV').textContent = p.V.toFixed(1) + ' V';
+    document.getElementById('vMu').textContent = p.mur + (p.mur > 10 ? ' (Acero)' : ' (Aire)');
+    document.getElementById('kI').textContent = p.I.toFixed(2) + ' A';
+    document.getElementById('kB').textContent = (p.B * 1000).toFixed(1) + ' mT';
+    document.getElementById('kF').textContent = p.F.toFixed(3) + ' N';
+    document.getElementById('kC').textContent = p.c + ' / 4';
+  }
+
+  /* ===== MAQUETA 2: TALLER ===== */
+  let on2 = false, bin2 = 0, items2 = [];
+  function reset2() {
+    bin2 = 0;
+    items2 = [
+      { x: 110, y: 332, type: 'nail', held: false, done: false },
+      { x: 155, y: 335, type: 'wood', held: false, done: false },
+      { x: 195, y: 330, type: 'nail', held: false, done: false },
+      { x: 245, y: 336, type: 'wood', held: false, done: false },
+      { x: 285, y: 332, type: 'nail', held: false, done: false },
+      { x: 335, y: 334, type: 'nail', held: false, done: false },
+      { x: 375, y: 336, type: 'wood', held: false, done: false },
+      { x: 415, y: 331, type: 'nail', held: false, done: false },
+      { x: 455, y: 333, type: 'nail', held: false, done: false }
+    ];
+    document.getElementById('kBin2').textContent = '0 / 6';
+  }
+  function toggleP2() {
+    on2 = !on2;
+    const b = document.getElementById('b2');
+    b.className = 'btn-toggle' + (on2 ? ' on' : '');
+    b.textContent = on2 ? 'ELECTROIMÁN: ENCENDIDO (ON)' : 'ELECTROIMÁN: APAGADO (OFF)';
+  }
+  function upd2() {
+    document.getElementById('vPos').textContent = document.getElementById('sPos').value + ' %';
+  }
+
+  /* ===== MAQUETA 3: BANDA TRANSPORTADORA ===== */
+  let on3 = true, fer3 = 0, non3 = 0, beltItems = [], tick3 = 0;
+  function toggleP3() {
+    on3 = !on3;
+    const b = document.getElementById('b3');
+    b.className = 'btn-toggle' + (on3 ? ' on' : '');
+    b.textContent = on3 ? 'SEPARADOR: ENCENDIDO (ON)' : 'SEPARADOR: APAGADO (OFF)';
+  }
+  function reset3() {
+    fer3 = 0; non3 = 0; beltItems = [];
+    document.getElementById('kFer').textContent = '0';
+    document.getElementById('kNon').textContent = '0';
+  }
+
+  const ctx1 = document.getElementById('c1').getContext('2d');
+  const ctx2 = document.getElementById('c2').getContext('2d');
+  const ctx3 = document.getElementById('c3').getContext('2d');
+
+  function loop() {
+    ph += 0.06;
+
+    // --- DRAW 1 ---
+    const p1 = phys1();
+    ctx1.clearRect(0, 0, 680, 430);
+    // Base & gantry
+    ctx1.fillStyle = '#e2e8f0'; ctx1.fillRect(195, 360, 290, 14);
+    ctx1.fillStyle = '#cbd5e1'; ctx1.fillRect(205, 65, 22, 295); ctx1.fillRect(453, 65, 22, 295);
+    ctx1.fillStyle = '#94a3b8'; ctx1.fillRect(195, 55, 290, 20);
+    // Battery & switch
+    ctx1.fillStyle = '#b91c1c'; ctx1.fillRect(55, 240, 44, 64);
+    ctx1.fillStyle = '#0f172a'; ctx1.fillRect(55, 240, 44, 16);
+    ctx1.fillStyle = '#fff'; ctx1.font = 'bold 10px sans-serif'; ctx1.fillText('9V', 70, 278);
+    ctx1.fillStyle = '#1e293b'; ctx1.fillRect(122, 280, 40, 24);
+    ctx1.fillStyle = on1 ? '#10b981' : '#ef4444'; ctx1.fillRect(on1 ? 142 : 126, 284, 16, 16);
+    // Wires
+    ctx1.strokeStyle = '#b91c1c'; ctx1.lineWidth = 2;
+    ctx1.beginPath(); ctx1.moveTo(77, 240); ctx1.lineTo(77, 115); ctx1.lineTo(325, 115); ctx1.stroke();
+    ctx1.strokeStyle = '#334155';
+    ctx1.beginPath(); ctx1.moveTo(77, 304); ctx1.lineTo(77, 330); ctx1.lineTo(142, 330); ctx1.lineTo(142, 304); ctx1.stroke();
+    ctx1.strokeStyle = '#b45309';
+    ctx1.beginPath(); ctx1.moveTo(162, 292); ctx1.lineTo(185, 292); ctx1.lineTo(185, 165); ctx1.lineTo(325, 165); ctx1.stroke();
+    // Field lines
+    if (on1 && p1.B > 0) {
+      for (let i = 1; i <= 3; i++) {
+        ctx1.strokeStyle = `rgba(30,58,138,${0.25 + 0.15 * Math.sin(ph + i)})`;
+        ctx1.setLineDash([5, 5]); ctx1.lineDashOffset = -ph * 6;
+        ctx1.beginPath(); ctx1.ellipse(340, 140, 32 + i * 24, 58 + i * 20, 0, 0, Math.PI * 2); ctx1.stroke();
+      }
+      ctx1.setLineDash([]);
+    }
+    // Bolt + coil
+    ctx1.fillStyle = '#64748b'; ctx1.fillRect(326, 75, 28, 12); ctx1.fillRect(332, 87, 16, 98);
+    const tv = Math.floor(p1.N / 10);
+    for (let t = 0; t < tv; t++) {
+      ctx1.strokeStyle = t % 2 ? '#b45309' : '#d97706'; ctx1.lineWidth = 3.5;
+      ctx1.beginPath(); ctx1.moveTo(324, 96 + (t / tv) * 72); ctx1.lineTo(356, 98 + (t / tv) * 72); ctx1.stroke();
+    }
+    // Nails
+    nails1.forEach((n, idx) => {
+      const target = (on1 && idx < p1.c) ? 112 : 0;
+      n.lift += (target - n.lift) * 0.12;
+      const ny = n.y - n.lift, nx = n.x + (340 - n.x) * (n.lift / 190);
+      ctx1.strokeStyle = '#cbd5e1'; ctx1.lineWidth = 1;
+      ctx1.beginPath(); ctx1.moveTo(n.x, 360); ctx1.lineTo(nx, ny); ctx1.stroke();
+      ctx1.strokeStyle = '#334155'; ctx1.lineWidth = 3.5;
+      ctx1.beginPath(); ctx1.moveTo(nx, ny - 12); ctx1.lineTo(nx, ny + 12); ctx1.stroke();
+    });
+
+    // --- DRAW 2: TALLER ---
+    ctx2.clearRect(0, 0, 680, 400);
+    const cx = (+document.getElementById('sPos').value / 100) * 680;
+    // Rail & floor
+    ctx2.fillStyle = '#cbd5e1'; ctx2.fillRect(30, 50, 620, 12);
+    ctx2.fillStyle = '#e2e8f0'; ctx2.fillRect(30, 345, 620, 16);
+    // Recycling bin on right
+    ctx2.fillStyle = '#1e3a8a'; ctx2.fillRect(520, 275, 110, 70);
+    ctx2.fillStyle = '#fff'; ctx2.font = 'bold 11px sans-serif'; ctx2.fillText('CONTENEDOR', 536, 312); ctx2.fillText('METALES', 548, 326);
+    // Crane head
+    ctx2.fillStyle = '#334155'; ctx2.fillRect(cx - 24, 44, 48, 24);
+    ctx2.strokeStyle = '#475569'; ctx2.lineWidth = 3;
+    ctx2.beginPath(); ctx2.moveTo(cx, 68); ctx2.lineTo(cx, 160); ctx2.stroke();
+    ctx2.fillStyle = '#b45309'; ctx2.fillRect(cx - 20, 160, 40, 36);
+    if (on2) {
+      ctx2.strokeStyle = 'rgba(30,58,138,0.35)'; ctx2.setLineDash([4, 4]);
+      ctx2.beginPath(); ctx2.arc(cx, 196, 48, 0, Math.PI); ctx2.stroke(); ctx2.setLineDash([]);
+    }
+    items2.forEach(it => {
+      if (it.done) return;
+      if (it.type === 'nail') {
+        if (on2 && Math.abs(it.x - cx) < 42) it.held = true;
+        if (!on2 && it.held) {
+          it.held = false;
+          if (it.x > 520 && it.x < 630) {
+            it.done = true; bin2++;
+            document.getElementById('kBin2').textContent = bin2 + ' / 6';
+          } else { it.y = 332; }
+        }
+        if (it.held) { it.x += (cx - it.x) * 0.25; it.y += (206 - it.y) * 0.2; }
+        ctx2.strokeStyle = '#334155'; ctx2.lineWidth = 3.5;
+        ctx2.beginPath(); ctx2.moveTo(it.x - 9, it.y); ctx2.lineTo(it.x + 9, it.y); ctx2.stroke();
+      } else {
+        ctx2.fillStyle = '#d97706'; ctx2.fillRect(it.x - 6, it.y - 4, 12, 8);
+      }
+    });
+
+    // --- DRAW 3: BANDA ---
+    ctx3.clearRect(0, 0, 680, 400);
+    tick3++;
+    if (tick3 % 55 === 0) {
+      beltItems.push({ x: 40, y: 242, fer: Math.random() > 0.45, pulled: false });
+    }
+    // Belt
+    ctx3.fillStyle = '#334155'; ctx3.fillRect(30, 250, 440, 22);
+    // Overhead electromagnet
+    ctx3.fillStyle = on3 ? '#b45309' : '#94a3b8'; ctx3.fillRect(290, 95, 70, 42);
+    ctx3.fillStyle = '#0f172a'; ctx3.font = 'bold 10px sans-serif'; ctx3.fillText('ELECTROIMÁN', 290, 88);
+    if (on3) {
+      ctx3.strokeStyle = 'rgba(30,58,138,0.35)'; ctx3.setLineDash([4, 4]);
+      ctx3.beginPath(); ctx3.arc(325, 137, 65, 0, Math.PI); ctx3.stroke(); ctx3.setLineDash([]);
+    }
+    // Bins
+    ctx3.fillStyle = '#1e3a8a'; ctx3.fillRect(285, 310, 90, 65);
+    ctx3.fillStyle = '#fff'; ctx3.fillText('FERROSOS', 300, 346);
+    ctx3.fillStyle = '#b45309'; ctx3.fillRect(500, 310, 110, 65);
+    ctx3.fillStyle = '#fff'; ctx3.fillText('NO FERROSOS', 515, 346);
+
+    beltItems = beltItems.filter(it => {
+      if (it.pulled) {
+        it.y += 4;
+        if (it.y > 315) { fer3++; document.getElementById('kFer').textContent = fer3; return false; }
+      } else {
+        it.x += 2.2;
+        if (on3 && it.fer && it.x > 305 && it.x < 345) {
+          it.y -= 5;
+          if (it.y < 148) it.pulled = true;
+        } else if (it.x > 475) {
+          it.y += 4;
+          if (it.y > 315) { non3++; document.getElementById('kNon').textContent = non3; return false; }
+        }
+      }
+      ctx3.fillStyle = it.fer ? '#475569' : '#f59e0b';
+      ctx3.beginPath(); ctx3.arc(it.x, it.y, 7, 0, Math.PI * 2); ctx3.fill();
+      return true;
+    });
+
+    requestAnimationFrame(loop);
+  }
+
+  upd1(); reset2(); loop();
+</script>
+</body>
+</html>
